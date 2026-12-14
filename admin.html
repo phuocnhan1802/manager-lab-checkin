@@ -95,14 +95,14 @@
   <p class="updated" id="updated">Đang tải...</p>
 
   <section class="qrbox">
-    <img id="qrImg" src="qr.png" alt="Mã QR check-in">
+    <img id="qrImg" src="qr.svg" alt="Mã QR check-in">
     <div style="flex:1;min-width:0">
       <h2>Mã QR check-in</h2>
       <p>Điện thoại dùng 4G hay Wi-Fi nào cũng quét được.</p>
       <div class="url" id="checkinUrl"></div>
       <div class="row">
         <button class="btn" id="btnFull" type="button">Chiếu QR toàn màn hình</button>
-        <a class="btn ghost" href="qr.png" download="qr-checkin.png">Tải ảnh QR</a>
+        <a class="btn ghost" href="qr.svg" download="qr-checkin.svg">Tải ảnh QR</a>
         <a class="btn ghost" id="btnOpen" href="./" target="_blank" rel="noopener">Mở thử trang check-in</a>
       </div>
     </div>
@@ -133,7 +133,7 @@
 
 <div class="overlay hidden" id="overlay" title="Bấm hoặc nhấn Esc để đóng">
   <div class="t" id="ovTitle"></div>
-  <img src="qr.png" alt="">
+  <img src="qr.svg" alt="">
   <div class="s">Quét mã để check-in</div>
   <div class="u" id="ovUrl"></div>
 </div>
@@ -151,7 +151,7 @@
 
   $('eventTitle').textContent = title; $('ovTitle').textContent = title;
   $('checkinUrl').textContent = checkinUrl; $('ovUrl').textContent = checkinUrl;
-  $('qrImg').onerror = function () { this.replaceWith(Object.assign(document.createElement('div'), { textContent: 'Chưa có ảnh qr.png', style: 'width:190px;text-align:center;color:#6B6B85' })); };
+  $('qrImg').onerror = function () { this.replaceWith(Object.assign(document.createElement('div'), { textContent: 'Chưa có ảnh qr.svg', style: 'width:190px;text-align:center;color:#6B6B85' })); };
 
   function deaccent(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
   function fmt(iso) {
