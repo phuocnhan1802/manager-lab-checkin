@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEF0FF">
+<title>Check-in · Manager Lab #1</title>
+<style>
+  :root {
+    --purple: #3A00CC; --purple-d: #2A0099; --lav: #EEF0FF; --mint: #D5F7E8;
+    --green: #1DB97A; --mint-b: #5EF2C0; --ink: #1B1B3A; --muted: #6B6B85;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink); background: var(--lav);
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage {
+    position: relative; width: 100%; max-width: 460px;
+    min-height: 100vh; min-height: 100dvh;
+    background: var(--lav); overflow: hidden; overflow: clip;
+    padding: 64px 22px 40px;
+  }
+  @media (min-width: 560px) {
+    body { align-items: center; background: #E3E6FA; }
+    .stage { min-height: 0; border-radius: 28px; margin: 32px 0; box-shadow: 0 20px 60px rgba(40, 20, 120, .12); }
+  }
+  .blob { position: absolute; right: -150px; bottom: -170px; width: 400px; height: 400px; border-radius: 50%; background: var(--mint); }
+  .spark { position: absolute; top: 22px; right: 22px; width: 36px; height: 36px; color: var(--green); }
+
+  .hero { position: relative; padding-bottom: 150px; }
+  .card {
+    position: relative; z-index: 1; width: 86%;
+    background: var(--purple); color: #fff;
+    border-radius: 22px; padding: 22px 22px 18px;
+    transform: rotate(-5deg); transform-origin: 30% 50%;
+    box-shadow: 0 22px 44px rgba(58, 0, 204, .28);
+  }
+  .card .top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
+    padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, .25);
+  }
+  .card h1 {
+    font-weight: 500; font-size: clamp(28px, 8.4vw, 36px); line-height: 1.12;
+    margin: 22px 0; letter-spacing: -.01em; word-break: break-word;
+  }
+  .card .bottom {
+    border-top: 1px dashed rgba(255, 255, 255, .4); padding-top: 14px;
+    display: flex; justify-content: space-between; align-items: center; min-height: 52px;
+  }
+  .card .meta { font-size: 15px; letter-spacing: .02em; }
+  .card .spark2 { width: 40px; height: 40px; color: var(--mint-b); flex: none; }
+
+  .sticker {
+    position: absolute; right: -2px; bottom: 0; z-index: 2;
+    background: #fff; padding: 10px; border-radius: 6px;
+    transform: rotate(4deg); box-shadow: 0 12px 28px rgba(30, 20, 90, .16);
+  }
+  .sticker img { display: block; height: min(190px, 44vw); width: auto; max-width: 52vw; object-fit: contain; }
+
+  .panel { position: relative; z-index: 3; margin-top: 18px; }
+  label { display: block; font-weight: 600; font-size: 15px; margin: 0 0 8px 2px; }
+  input {
+    width: 100%; height: 56px; border-radius: 14px; border: 2px solid #D4D7F4; background: #fff;
+    padding: 0 16px; font-size: 17px; color: var(--ink); outline: none; font-family: inherit;
+  }
+  input:focus { border-color: var(--purple); box-shadow: 0 0 0 4px rgba(58, 0, 204, .12); }
+  .field + .field { margin-top: 14px; }
+  .inwrap { position: relative; }
+  .inwrap input { padding-right: 132px; }
+  .suffix { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; pointer-events: none; }
+  .btn {
+    width: 100%; height: 58px; margin-top: 14px; border: 0; border-radius: 14px;
+    background: var(--purple); color: #fff; font-size: 18px; font-weight: 700; letter-spacing: .03em;
+    cursor: pointer; font-family: inherit; box-shadow: 0 10px 24px rgba(58, 0, 204, .25);
+  }
+  .btn:active { background: var(--purple-d); transform: translateY(1px); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .link { display: block; margin: 14px auto 0; background: none; border: 0; color: var(--purple); font-size: 15px; font-weight: 600; text-decoration: underline; cursor: pointer; font-family: inherit; }
+  .msg { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15px; line-height: 1.4; }
+  .msg.err { background: #FFE8EA; color: #B42335; }
+  .msg.info { background: #FFF4DE; color: #7A4B00; }
+  .msg.ok { background: rgba(255, 255, 255, .8); color: var(--ink); text-align: center; }
+  .hidden { display: none !important; }
+
+  .pop { animation: pop .45s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes pop { from { transform: rotate(-5deg) scale(.85); opacity: 0; } to { transform: rotate(-5deg) scale(1); opacity: 1; } }
+  .check { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--mint-b); color: var(--purple); align-items: center; justify-content: center; font-size: 14px; font-weight: 900; letter-spacing: 0; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="blob"></div>
+  <svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><g stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M20 3v34M3 20h34M8 8l24 24M32 8L8 32"/></g></svg>
+
+  <section class="hero">
+    <div class="card" id="card">
+      <div class="top"><span id="cardLabel">You're invited</span><span id="cardIcon">↗</span></div>
+      <h1 id="cardTitle">Manager Lab #1<br>Performance Review</h1>
+      <div class="bottom">
+        <span class="meta" id="cardMeta"></span>
+        <svg class="spark2" viewBox="0 0 40 40" aria-hidden="true"><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 3v34M3 20h34M8 8l24 24M32 8L8 32"/></g></svg>
+      </div>
+    </div>
+    <div class="sticker"><img id="mascot" src="img/mascot-checkin.png" alt=""></div>
+  </section>
+
+  <section class="panel">
+    <form id="form" autocomplete="on" novalidate>
+      <div class="field">
+        <label for="id">Username (domain)</label>
+        <div class="inwrap">
+          <input id="id" name="username" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd: annv" required>
+          <span class="suffix" id="suffix">@vng.com.vn</span>
+        </div>
+      </div>
+      <div class="msg info hidden" id="walkinNote">Bạn chưa có trong danh sách đăng ký. Nhập họ tên để check-in nhé.</div>
+      <div class="field hidden" id="nameField">
+        <label for="name">Họ tên</label>
+        <input id="name" name="name" type="text" autocomplete="name" placeholder="vd: Nguyễn Văn An">
+      </div>
+      <button class="btn" id="submit" type="submit">Check in</button>
+      <div class="msg err hidden" id="error" role="alert"></div>
+      <button class="link hidden" id="retype" type="button">Nhập lại username</button>
+    </form>
+
+    <div id="done" class="hidden">
+      <div class="msg ok" id="doneText"></div>
+      <button class="link" id="again" type="button">Check-in cho người khác</button>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var eventTitle = 'Manager Lab #1 - Performance Review';
+  var walkinMode = false;
+
+  function setTitleLines(el, lines) {
+    el.textContent = '';
+    lines.forEach(function (t, i) { if (i) el.appendChild(document.createElement('br')); el.appendChild(document.createTextNode(t)); });
+  }
+  function eventLines() { return eventTitle.split(/\s+-\s+/); }
+
+  function fmt(iso) {
+    var d = new Date(iso);
+    var t = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh', hour12: false });
+    var day = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
+    return t + ' · ' + day;
+  }
+
+  function showError(text) { $('error').textContent = text; $('error').classList.toggle('hidden', !text); }
+
+  function setWalkin(on) {
+    walkinMode = on;
+    $('walkinNote').classList.toggle('hidden', !on);
+    $('nameField').classList.toggle('hidden', !on);
+    $('retype').classList.toggle('hidden', !on);
+    $('id').readOnly = on;
+    if (on) setTimeout(function () { $('name').focus(); }, 50);
+  }
+
+  function resetForm() {
+    $('card').classList.remove('pop');
+    $('cardLabel').textContent = "You're invited";
+    $('cardIcon').textContent = '↗';
+    setTitleLines($('cardTitle'), eventLines());
+    $('cardMeta').textContent = '';
+    $('mascot').src = 'img/mascot-checkin.png';
+    $('done').classList.add('hidden');
+    $('form').classList.remove('hidden');
+    $('id').value = ''; $('name').value = ''; $('suffix').classList.remove('hidden');
+    setWalkin(false); showError('');
+    $('id').focus();
+  }
+
+  function showDone(kind, name, time) {
+    var card = $('card');
+    card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+    $('form').classList.add('hidden');
+    $('done').classList.remove('hidden');
+    if (kind === 'ok') {
+      $('cardLabel').textContent = 'Check-in thành công';
+      $('cardIcon').innerHTML = '<span class="check">✓</span>';
+      setTitleLines($('cardTitle'), ['Xin chào,', name]);
+      $('cardMeta').textContent = fmt(time);
+      $('mascot').src = 'img/mascot-success.webp';
+      $('doneText').textContent = 'Check-in của bạn đã được ghi nhận. Chào mừng bạn đến ' + eventLines()[0] + '!';
+    } else {
+      $('cardLabel').textContent = 'Bạn đã check-in rồi';
+      $('cardIcon').innerHTML = '<span class="check">✓</span>';
+      setTitleLines($('cardTitle'), [name]);
+      $('cardMeta').textContent = 'Lúc ' + fmt(time);
+      $('mascot').src = 'img/mascot-already.webp';
+      $('doneText').textContent = 'Hệ thống đã ghi nhận bạn từ trước, không cần check-in lại.';
+    }
+    document.querySelector('.stage').scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = $('id').value.trim();
+    var name = $('name').value.trim();
+    if (!id) { showError('Vui lòng nhập username.'); $('id').focus(); return; }
+    if (walkinMode && !name) { showError('Vui lòng nhập họ tên.'); $('name').focus(); return; }
+    showError('');
+    var btn = $('submit');
+    btn.disabled = true; btn.textContent = 'Đang check-in...';
+    rpc('checkin', { p_id: id, p_name: walkinMode ? name : null })
+      .then(function (d) {
+        if (!d || d.error) return showError((d && d.error) || 'Có lỗi xảy ra, vui lòng thử lại.');
+        if (d.status === 'notfound') return setWalkin(true);
+        showDone(d.status === 'already' ? 'already' : 'ok', d.name, d.time);
+      })
+      .catch(function () { showError('Không kết nối được máy chủ. Kiểm tra kết nối mạng rồi thử lại.'); })
+      .then(function () { btn.disabled = false; btn.textContent = 'Check in'; });
+  });
+
+  // Ẩn đuôi @vng.com.vn khi người dùng tự gõ cả email
+  $('id').addEventListener('input', function () { $('suffix').classList.toggle('hidden', this.value.indexOf('@') >= 0); });
+  $('retype').addEventListener('click', function () { setWalkin(false); showError(''); $('id').select(); });
+  $('again').addEventListener('click', resetForm);
+
+  // Tải sẵn ảnh mascot cho các màn sau
+  ['img/mascot-success.webp', 'img/mascot-already.webp'].forEach(function (s) { var i = new Image(); i.src = s; });
+
+  if (window.CHECKIN_CONFIG && CHECKIN_CONFIG.eventTitle) {
+    eventTitle = CHECKIN_CONFIG.eventTitle; setTitleLines($('cardTitle'), eventLines()); document.title = 'Check-in · ' + eventLines()[0];
+  }
+})();
+</script>
+</body>
+</html>
