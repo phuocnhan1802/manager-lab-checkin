@@ -46,6 +46,10 @@
   .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
   .b-checked { background: #E3F6EC; color: var(--green); } .b-pending { background: #F0F0F5; color: var(--muted); } .b-walkin { background: #FFF1DD; color: var(--orange); }
   .undo { background: none; border: 0; color: #B42335; cursor: pointer; font-size: 14px; text-decoration: underline; font-family: inherit; }
+  .act { white-space: nowrap; text-align: right; }
+  .do-checkin { height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--green); background: #E3F6EC; color: var(--green); font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit; }
+  .do-checkin:hover { background: var(--green); color: #fff; }
+  .do-checkin:disabled, .undo:disabled { opacity: .6; cursor: default; }
   .empty { padding: 40px; text-align: center; color: var(--muted); border-bottom: 1px solid var(--line); line-height: 1.6; }
   .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 14px 20px; border-radius: 12px; font-size: 15px; max-width: 90vw; box-shadow: 0 10px 30px rgba(0,0,0,.2); white-space: pre-line; z-index: 20; }
   .toast.err { background: #B42335; }
@@ -240,16 +244,31 @@
       tr.appendChild(el('td', null, r.username));
       var st = el('td'); st.appendChild(el('span', 'badge b-' + r.status, LABEL[r.status])); tr.appendChild(st);
       tr.appendChild(el('td', 'time', fmt(r.time)));
-      var act = el('td');
+      var act = el('td', 'act');
       if (r.status !== 'pending') {
         var b = el('button', 'undo', 'Huỷ check-in'); b.type = 'button';
         b.onclick = function () {
           if (!confirm('Huỷ check-in của ' + r.name + '?')) return;
+          b.disabled = true;
           rpc('admin_undo', { p_key: key, p_username: r.username })
             .then(function () { toast('Đã huỷ check-in của ' + r.name + '.'); load(); })
-            .catch(function (e) { toast(e.message, true); });
+            .catch(function (e) { b.disabled = false; toast(e.message, true); });
         };
         act.appendChild(b);
+      } else {
+        // Admin check-in hộ người tham dự (dùng chung hàm check-in, giờ ghi nhận là lúc bấm)
+        var c = el('button', 'do-checkin', 'Check-in'); c.type = 'button';
+        c.onclick = function () {
+          c.disabled = true; c.textContent = 'Đang check-in...';
+          rpc('checkin', { p_id: r.username, p_name: null })
+            .then(function (d) {
+              if (!d || d.error) throw new Error((d && d.error) || 'Không check-in được.');
+              toast(d.status === 'already' ? r.name + ' đã check-in từ trước.' : 'Đã check-in cho ' + r.name + '.');
+              load();
+            })
+            .catch(function (e) { c.disabled = false; c.textContent = 'Check-in'; toast(e.message, true); });
+        };
+        act.appendChild(c);
       }
       tr.appendChild(act); tb.appendChild(tr);
     });
